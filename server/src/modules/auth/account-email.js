@@ -1,18 +1,18 @@
 const messages = {
   signup: {
     path: '/complete-signup',
-    subject: 'Confirm your student signup',
+    subject: 'Confirm your Career Roadmap signup',
     instruction: 'Follow this link to finish creating your student account.',
   },
   verify: {
     path: '/verify-email',
-    subject: 'Confirm your account email address',
+    subject: 'Confirm your Career Roadmap email address',
     instruction:
       'Follow this link and enter your current password to confirm your email.',
   },
   reset: {
     path: '/reset-password',
-    subject: 'Reset your career recommendation account password',
+    subject: 'Reset your Career Roadmap password',
     instruction: 'Follow this link to choose a new password.',
   },
 };
@@ -40,7 +40,7 @@ export function createAccountEmailSender({ apiKey, from, clientUrl }) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        sender: { email: from, name: 'Career Recommendation System' },
+        sender: { email: from, name: 'Career Roadmap' },
         to: [{ email }],
         subject,
         textContent: `${instructions}\n\n${link}\n\n${footer}`,

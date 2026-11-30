@@ -34,7 +34,8 @@ test.each([
       redirect: 'error',
       headers: { 'api-key': config.apiKey, 'Content-Type': 'application/json' },
     });
-    expect(body.sender.email).toBe(config.from);
+    expect(body.sender).toEqual({ email: config.from, name: 'Career Roadmap' });
+    expect(body.subject).toContain('Career Roadmap');
     expect(body.to).toEqual([{ email: 'student@example.test' }]);
     expect(body.textContent).toContain(link);
     expect(body.htmlContent).toContain(`<p>${link}</p>`);

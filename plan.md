@@ -1,4 +1,4 @@
-# Career Recommendation System implementation plan
+# Career Roadmap implementation plan
 
 Build a university final-year project that helps IT students choose a career, understand their skill gaps, and track a learning roadmap. Keep the code and scoring rules simple enough to explain in a viva.
 
