@@ -24,18 +24,27 @@ export function createAccountEmailSender({ apiKey, from, clientUrl }) {
     const { path, subject, instruction } = messages[purpose];
     const link = new URL(path, clientUrl);
     link.hash = new URLSearchParams({ token }).toString();
+    const instructions = `${instruction} The link expires in 30 minutes. If the address is not clickable, copy it into your browser.`;
+    const footer =
+      'If you did not make this request, you can ignore this email.';
+    // Supply the direct address as text so the email markup has no tracking link.
+    const address = link.href
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
 
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        'api-key': apiKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from,
-        to: [email],
+        sender: { email: from, name: 'Career Recommendation System' },
+        to: [{ email }],
         subject,
-        text: `${instruction} The link expires in 30 minutes.\n\n${link}\n\nIf you did not make this request, you can ignore this email.`,
+        textContent: `${instructions}\n\n${link}\n\n${footer}`,
+        htmlContent: `<p>${instructions}</p><p>${address}</p><p>${footer}</p>`,
       }),
       redirect: 'error',
       signal: AbortSignal.timeout(5000),
