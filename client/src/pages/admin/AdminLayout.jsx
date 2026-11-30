@@ -25,7 +25,7 @@ export default function AdminLayout() {
       <div className="mx-auto max-w-7xl px-4 sm:px-10">
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-5">
           <NavLink to="/admin" className="auth-link">
-            Career Recommendation System
+            Career Roadmap
           </NavLink>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="break-all text-muted">{user.name}</span>

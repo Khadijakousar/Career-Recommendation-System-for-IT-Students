@@ -1,4 +1,4 @@
-# Career Recommendation System for IT Students
+# Career Roadmap
 
 A university final-year project to help IT students compare career paths, identify skill gaps, and plan what to learn. Career recommendations use rule-based matching based on the student's skill ratings and interests.
 

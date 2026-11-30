@@ -40,7 +40,7 @@ export default function SetupPage() {
     <main className="min-h-screen border-t-4 border-accent bg-paper text-ink">
       <div className="mx-auto max-w-5xl px-6 py-16 sm:px-12 sm:py-24">
         <h1 className="max-w-3xl font-display text-[clamp(2.25rem,10vw,3rem)] leading-[0.97] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
-          Career Recommendation System
+          Career Roadmap
         </h1>
         <p className="mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg">
           Explore IT careers, see which skills you need, and plan what to learn
