@@ -33,8 +33,8 @@ const app = createApp({
   database,
   jwtSecret,
   sendAccountEmail: createAccountEmailSender({
-    apiKey: process.env.RESEND_API_KEY,
-    from: process.env.PASSWORD_RESET_FROM,
+    apiKey: process.env.BREVO_API_KEY,
+    from: process.env.ACCOUNT_EMAIL_FROM,
     clientUrl,
   }),
   trustProxyHops,
