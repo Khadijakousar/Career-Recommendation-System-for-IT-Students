@@ -6,7 +6,7 @@ export default function AuthLayout({ title, description, children }) {
       <div className="mx-auto max-w-6xl px-6 sm:px-12">
         <header className="border-b border-line py-6">
           <Link to="/" className="auth-link">
-            Career Recommendation System
+            Career Roadmap
           </Link>
         </header>
         <div className="grid gap-8 py-10 md:grid-cols-2 md:gap-12 md:py-20 lg:gap-20">
