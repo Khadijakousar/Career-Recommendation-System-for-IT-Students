@@ -54,7 +54,7 @@ Students and admins can use **Change password** from their workspace. The curren
 
 Password recovery requires a confirmed email. Existing students and active admins can sign in as usual and confirm their address from **Change password → Recovery email**. They enter their current password after opening the confirmation link. A successful password reset signs the account out on all devices. Confirmation and reset links expire after 30 minutes and can be used once.
 
-Configure `RESEND_API_KEY` and `PASSWORD_RESET_FROM` on the API to send signup, email confirmation, and password recovery links. Use a sender on a verified domain the client controls, keep click tracking disabled, and set `CLIENT_URL` to the public frontend origin for hosted links. [Resend domain setup](https://resend.com/docs/dashboard/domains/introduction)
+Enable transactional sending in a client-controlled Brevo account and verify its sender address. On the API, set `BREVO_API_KEY` and set `ACCOUNT_EMAIL_FROM` to the address verified in Brevo. An existing Gmail address can be used for the pilot. Brevo may replace the displayed sender address when sending from a free email domain. Set `CLIENT_URL` to the public frontend origin. Test signup, confirmation, and recovery in a real inbox before inviting students, including opening the direct address from the email. [Brevo sender setup](https://help.brevo.com/hc/en-us/articles/208836149) · [Sender address replacement](https://help.brevo.com/hc/en-us/articles/14925263522578)
 
 The API signs seven-day JWTs. The browser stores the token in `localStorage` to restore the session after a refresh. JavaScript on the same origin can read this storage, so an XSS flaw could expose the token. Signing out clears the browser's stored token.
 
