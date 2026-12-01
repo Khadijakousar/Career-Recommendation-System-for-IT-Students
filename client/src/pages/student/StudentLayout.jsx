@@ -44,24 +44,26 @@ export default function StudentLayout() {
             </button>
           </div>
         </header>
-        <nav
-          aria-label="Student workspace"
-          className="student-nav -mx-2 flex flex-wrap items-center justify-center rounded-xl border border-accent/20 sm:mx-0 sm:justify-start sm:gap-x-2 sm:px-2 sm:py-1"
-        >
-          <NavigationLink to="/dashboard" end>
-            Dashboard
-          </NavigationLink>
-          <Link
-            to="/assessment/skills"
-            className="student-nav-link"
-            aria-current={inAssessments ? 'true' : undefined}
+        <div className="student-nav-shell sticky top-2 z-20 -mx-2 sm:mx-0 sm:w-fit">
+          <nav
+            aria-label="Student workspace"
+            className="student-nav flex flex-wrap items-center justify-center rounded-[1.65rem] py-1 sm:gap-x-2 sm:px-2 sm:py-1.5"
           >
-            Assessments
-          </Link>
-          <NavigationLink to="/careers">Careers</NavigationLink>
-          <NavigationLink to="/recommendations">Matches</NavigationLink>
-          <NavigationLink to="/roadmaps">Roadmaps</NavigationLink>
-        </nav>
+            <NavigationLink to="/dashboard" end>
+              Dashboard
+            </NavigationLink>
+            <Link
+              to="/assessment/skills"
+              className="student-nav-link"
+              aria-current={inAssessments ? 'true' : undefined}
+            >
+              Assessments
+            </Link>
+            <NavigationLink to="/careers">Careers</NavigationLink>
+            <NavigationLink to="/recommendations">Matches</NavigationLink>
+            <NavigationLink to="/roadmaps">Roadmaps</NavigationLink>
+          </nav>
+        </div>
         {inAssessments && (
           <nav
             aria-label="Assessment pages"
