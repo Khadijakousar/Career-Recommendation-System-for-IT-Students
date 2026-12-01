@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveStudentInterests, studentInterests } from '../../api/student.js';
 import RemoteStatus from '../../components/RemoteStatus.jsx';
@@ -57,6 +57,8 @@ function InterestForm({ questions, answers, token }) {
     const firstUnanswered = questions.findIndex(({ id }) => !draft[id]);
     return firstUnanswered === -1 ? 0 : firstUnanswered;
   });
+  const previousIndex = useRef(index);
+  const questionTitle = useRef(null);
   const question = questions[index];
   const count = Object.keys(draft).length;
   const complete = count === questions.length;
@@ -67,11 +69,20 @@ function InterestForm({ questions, answers, token }) {
       const field = Object.keys(error.fields ?? {}).find((path) =>
         /^\d+\.optionId$/.test(path),
       );
-      if (field) setIndex(Number(field.split('.')[0]));
+      if (field) {
+        const invalidIndex = Number(field.split('.')[0]);
+        if (invalidIndex < questions.length) setIndex(invalidIndex);
+      }
       throw error;
     }
   });
   const answerError = save.error?.fields?.[`${index}.optionId`];
+
+  useEffect(() => {
+    if (previousIndex.current !== index || answerError)
+      questionTitle.current?.focus();
+    previousIndex.current = index;
+  }, [index, answerError]);
 
   function submit(event) {
     event.preventDefault();
@@ -86,9 +97,9 @@ function InterestForm({ questions, answers, token }) {
       onSubmit={submit}
       className="max-w-xl space-y-5 border-t border-line pt-5"
     >
-      <div>
+      <div className="space-y-2">
         <div className="flex flex-wrap justify-between gap-2 text-sm text-muted">
-          <p>
+          <p className="font-semibold text-accent">
             Question {index + 1} of {questions.length}
           </p>
           <p>{count} answered</p>
@@ -97,7 +108,7 @@ function InterestForm({ questions, answers, token }) {
           aria-label="Questions answered"
           value={count}
           max={questions.length}
-          className="mt-2 h-2 w-full appearance-none bg-accent/10 [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-accent/10 [&::-webkit-progress-value]:bg-accent"
+          className="assessment-progress block"
         />
       </div>
       <fieldset
@@ -106,7 +117,12 @@ function InterestForm({ questions, answers, token }) {
         className="min-w-0 space-y-2"
         aria-describedby={answerError ? 'answer-error' : undefined}
       >
-        <legend className="mb-3 font-display text-2xl leading-tight">
+        <legend
+          ref={questionTitle}
+          tabIndex={-1}
+          aria-describedby={answerError ? 'answer-error' : undefined}
+          className="mb-3 scroll-mt-4 font-display text-2xl leading-tight wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
           {question.text}
         </legend>
         {answerError && (
@@ -117,7 +133,7 @@ function InterestForm({ questions, answers, token }) {
         {question.options.map(({ id, text }) => (
           <label
             key={id}
-            className="flex min-h-11 cursor-pointer items-center gap-3 border border-line px-3 py-2 text-sm hover:bg-accent/5 has-checked:border-accent has-checked:bg-accent/8"
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line bg-white/45 px-3 py-2 text-sm wrap-anywhere hover:bg-accent/5 has-checked:border-accent has-checked:bg-accent/8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"
@@ -134,10 +150,10 @@ function InterestForm({ questions, answers, token }) {
           </label>
         ))}
       </fieldset>
-      <div className="flex flex-wrap gap-3 border-t border-line pt-5">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <button
           type="button"
-          className="catalog-button"
+          className="catalog-button rounded-lg"
           disabled={index === 0 || save.pending}
           onClick={() => setIndex(index - 1)}
         >
@@ -146,7 +162,7 @@ function InterestForm({ questions, answers, token }) {
         {index < questions.length - 1 && (
           <button
             type="button"
-            className={complete ? 'catalog-button' : 'auth-button'}
+            className={`${complete ? 'catalog-button' : 'auth-button'} rounded-lg`}
             disabled={!draft[question.id] || save.pending}
             onClick={() => setIndex(index + 1)}
           >
@@ -156,7 +172,7 @@ function InterestForm({ questions, answers, token }) {
         {(complete || index === questions.length - 1) && (
           <button
             type="submit"
-            className="auth-button"
+            className={`${save.saved ? 'catalog-button' : 'auth-button'} rounded-lg`}
             disabled={!complete || save.pending}
           >
             {save.pending ? 'Saving…' : 'Save answers'}
@@ -165,7 +181,10 @@ function InterestForm({ questions, answers, token }) {
       </div>
       <SaveFeedback {...save} message="Interest answers saved." />
       {save.saved && (
-        <Link to="/recommendations" className="auth-link inline-block">
+        <Link
+          to="/recommendations"
+          className="auth-button inline-flex items-center rounded-lg"
+        >
           Continue to recommendations
         </Link>
       )}
