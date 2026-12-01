@@ -1,5 +1,6 @@
-# Local project specifications
+# Local project documents
 /docs/
+/plan.md
 
 # Local environment files
 .env
