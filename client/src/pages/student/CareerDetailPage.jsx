@@ -102,16 +102,21 @@ function CareerDetails({ career, gap, token }) {
           </p>
         )}
         {gap && hasRequirements && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
-            <p className="font-semibold">
-              Skill readiness{' '}
-              <span className="ml-2 text-xl tabular-nums text-accent">
-                {gap.readinessPercent}%
-              </span>
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white/45 p-4 sm:p-5">
+            <div className="space-y-1">
+              <p className="font-semibold">
+                Skill readiness{' '}
+                <span className="ml-2 text-xl tabular-nums text-accent">
+                  {gap.readinessPercent}%
+                </span>
+              </p>
+              <p className="text-sm text-muted">
+                Build a learning plan for this career from your skill gaps.
+              </p>
+            </div>
             <button
               type="button"
-              className="auth-button"
+              className="auth-button rounded-lg"
               disabled={generate.pending}
               onClick={() => generate.submit()}
             >

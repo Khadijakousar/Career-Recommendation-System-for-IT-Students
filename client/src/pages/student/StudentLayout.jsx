@@ -1,26 +1,37 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import SkipLink from '../../components/SkipLink.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
-const navigation = [
-  ['/dashboard', 'Dashboard'],
+const assessments = [
   ['/profile', 'Profile'],
   ['/assessment/skills', 'Skills'],
   ['/assessment/interests', 'Interests'],
-  ['/careers', 'Careers', false],
-  ['/recommendations', 'Recommendations'],
-  ['/roadmaps', 'Roadmaps'],
 ];
+
+function NavigationLink({ to, end, children }) {
+  return (
+    <NavLink to={to} end={end} className="student-nav-link">
+      {children}
+    </NavLink>
+  );
+}
 
 export default function StudentLayout() {
   const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const inAssessments = assessments.some(
+    ([path]) => path === pathname.replace(/\/$/, ''),
+  );
 
   return (
     <div className="min-h-screen border-t-4 border-accent bg-paper text-ink">
       <SkipLink />
       <div className="mx-auto max-w-6xl px-4 sm:px-10">
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-5">
-          <NavLink className="auth-link" to="/dashboard">
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 sm:py-5">
+          <NavLink
+            className="auth-link font-display text-xl tracking-tight"
+            to="/dashboard"
+          >
             Career Roadmap
           </NavLink>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -35,21 +46,34 @@ export default function StudentLayout() {
         </header>
         <nav
           aria-label="Student workspace"
-          className="flex flex-wrap gap-x-1 border-b border-line py-2"
+          className="student-nav -mx-2 flex flex-wrap items-center justify-center rounded-xl border border-accent/20 sm:mx-0 sm:justify-start sm:gap-x-2 sm:px-2 sm:py-1"
         >
-          {navigation.map(([path, title, end = true]) => (
-            <NavLink
-              key={path}
-              to={path}
-              end={end}
-              className={({ isActive }) =>
-                `border-b-2 px-2 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-accent motion-reduce:transition-none sm:px-3 ${isActive ? 'border-accent bg-accent/8 text-accent' : 'border-transparent text-muted hover:bg-accent/5 hover:text-ink'}`
-              }
-            >
-              {title}
-            </NavLink>
-          ))}
+          <NavigationLink to="/dashboard" end>
+            Dashboard
+          </NavigationLink>
+          <Link
+            to="/assessment/skills"
+            className="student-nav-link"
+            aria-current={inAssessments ? 'true' : undefined}
+          >
+            Assessments
+          </Link>
+          <NavigationLink to="/careers">Careers</NavigationLink>
+          <NavigationLink to="/recommendations">Matches</NavigationLink>
+          <NavigationLink to="/roadmaps">Roadmaps</NavigationLink>
         </nav>
+        {inAssessments && (
+          <nav
+            aria-label="Assessment pages"
+            className="mt-2 flex flex-wrap gap-x-2 border-b border-line sm:gap-x-3"
+          >
+            {assessments.map(([path, title]) => (
+              <NavigationLink key={path} to={path} end>
+                {title}
+              </NavigationLink>
+            ))}
+          </nav>
+        )}
         <main id="main-content" tabIndex={-1} className="py-8 sm:py-12">
           <Outlet />
         </main>

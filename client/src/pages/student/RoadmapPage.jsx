@@ -52,6 +52,7 @@ function StepResources({ resources }) {
 
 function RoadmapStep({
   step,
+  isNext,
   pending,
   confirming,
   onStatus,
@@ -61,7 +62,11 @@ function RoadmapStep({
 }) {
   const { id, order, skill, startLevel, targetLevel, status } = step;
   return (
-    <li className="space-y-4 border-t border-line py-5">
+    <li
+      id={`roadmap-step-${order}`}
+      tabIndex={-1}
+      className={`scroll-mt-4 space-y-4 border-t border-line px-3 py-5 focus-visible:outline-2 focus-visible:outline-accent sm:px-4 ${isNext ? 'rounded-b-xl bg-accent/6' : ''}`}
+    >
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
         <div>
           <h2 className="wrap-anywhere text-lg font-semibold">
@@ -133,6 +138,9 @@ function RoadmapEditor({ initial, token }) {
   const save = useStudentSave((operation) => operation());
   const { career, steps, completedSteps, totalSteps, progressPercent } =
     roadmap;
+  const next =
+    steps.find((step) => step.status === 'IN_PROGRESS') ??
+    steps.find((step) => step.status === 'NOT_STARTED');
 
   function onStatus(id, status) {
     save.submit(async () => {
@@ -161,26 +169,10 @@ function RoadmapEditor({ initial, token }) {
   return (
     <StudentPage
       title={`${career.title} roadmap`}
-      description="Work through the skills in order and mark your progress as you go."
+      description="Use the learning resources for each skill, then mark the step done when you reach its target level."
     >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to={`/careers/${encodeURIComponent(career.slug)}`}
-            className="auth-link"
-          >
-            View career details
-          </Link>
-          <button
-            type="button"
-            className="catalog-button"
-            disabled={save.pending}
-            onClick={regenerate}
-          >
-            Regenerate roadmap
-          </button>
-        </div>
-        <div className="space-y-2 border-y border-line py-4">
+        <div className="space-y-4 rounded-xl border border-line bg-white/45 p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm text-muted">
               {completedSteps} of {totalSteps} steps done
@@ -193,20 +185,42 @@ function RoadmapEditor({ initial, token }) {
             aria-label="Roadmap completion"
             value={progressPercent}
             max={100}
-            className="h-2 w-full appearance-none bg-accent/10 [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-accent/10 [&::-webkit-progress-value]:bg-accent"
+            className="sr-only"
           />
+          <div
+            aria-hidden="true"
+            className="h-2 overflow-hidden rounded-full bg-accent/10"
+          >
+            <div
+              className="roadmap-progress-fill h-full origin-left rounded-full bg-accent"
+              style={{ transform: `scaleX(${progressPercent / 100})` }}
+            />
+          </div>
+          {next ? (
+            <div className="space-y-1 border-t border-line pt-3">
+              <h2 className="font-semibold">Next step</h2>
+              <a
+                className="auth-link wrap-anywhere"
+                href={`#roadmap-step-${next.order}`}
+              >
+                {next.status === 'IN_PROGRESS' ? 'Continue' : 'Start'}{' '}
+                {next.skill.name}
+              </a>
+            </div>
+          ) : (
+            <p className="font-semibold text-accent">
+              You’ve completed this roadmap.
+            </p>
+          )}
         </div>
         <SaveFeedback {...save} message={message} />
-        {steps.length === 0 ? (
-          <p className="text-sm font-semibold text-accent">
-            This roadmap is complete. There are no remaining steps.
-          </p>
-        ) : (
+        {steps.length > 0 && (
           <ol>
             {steps.map((step) => (
               <RoadmapStep
                 key={step.id}
                 step={step}
+                isNext={next?.id === step.id}
                 pending={save.pending}
                 confirming={confirmStepId === step.id}
                 onStatus={onStatus}
@@ -217,6 +231,22 @@ function RoadmapEditor({ initial, token }) {
             ))}
           </ol>
         )}
+        <div className="flex flex-wrap items-center gap-4 border-t border-line pt-4">
+          <Link
+            to={`/careers/${encodeURIComponent(career.slug)}`}
+            className="auth-link"
+          >
+            View career details
+          </Link>
+          <button
+            type="button"
+            className="catalog-button rounded-lg"
+            disabled={save.pending}
+            onClick={regenerate}
+          >
+            Regenerate roadmap
+          </button>
+        </div>
       </div>
     </StudentPage>
   );
