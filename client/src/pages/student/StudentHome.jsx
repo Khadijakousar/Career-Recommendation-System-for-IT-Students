@@ -4,17 +4,18 @@ import { getDashboard } from '../../api/dashboard.js';
 import RemoteStatus from '../../components/RemoteStatus.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useRemoteData } from '../../hooks/useRemoteData.js';
+import DashboardGuide from './DashboardGuide.jsx';
 import { formatMatchDate, formatMatchScore } from './matchFormatting.js';
 
 const DashboardSkillsChart = lazy(() => import('./DashboardSkillsChart.jsx'));
 
 function OverviewCard({ title, detail, complete, action, to }) {
   return (
-    <li
-      className={`min-w-0 border border-line p-4 ${complete ? 'bg-accent/5' : ''}`}
-    >
-      <h2 className="font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-muted">{detail}</p>
+    <li className="min-w-0 space-y-1 px-4 py-4 sm:px-5">
+      <h3 className="font-semibold">{title}</h3>
+      <p className={`text-sm ${complete ? 'text-accent' : 'text-muted'}`}>
+        {detail}
+      </p>
       {action && (
         <Link className="auth-link mt-3 inline-block" to={to}>
           {action}
@@ -29,54 +30,58 @@ function AssessmentOverview({
   assessments: { skills, interests },
 }) {
   return (
-    <ul
-      aria-label="Profile and assessment status"
-      className="grid gap-3 sm:grid-cols-3"
-    >
-      <OverviewCard
-        title="Academic profile"
-        detail={profileComplete ? 'Profile saved' : 'Profile incomplete'}
-        complete={profileComplete}
-        to="/profile"
-        action={profileComplete ? 'Edit profile' : 'Complete profile'}
-      />
-      <OverviewCard
-        title="Skills assessment"
-        detail={
-          skills.totalCount
-            ? `${skills.completedCount} of ${skills.totalCount} skills rated`
-            : 'No skills listed yet'
-        }
-        complete={skills.complete}
-        to="/assessment/skills"
-        action={
-          skills.totalCount > 0 &&
-          (skills.complete
-            ? 'Review skill ratings'
-            : skills.completedCount
-              ? 'Continue skill ratings'
-              : 'Rate your skills')
-        }
-      />
-      <OverviewCard
-        title="Interest assessment"
-        detail={
-          interests.totalCount
-            ? `${interests.completedCount} of ${interests.totalCount} questions answered`
-            : 'No questions available yet'
-        }
-        complete={interests.complete}
-        to="/assessment/interests"
-        action={
-          interests.totalCount > 0 &&
-          (interests.complete
-            ? 'Review interest answers'
-            : interests.completedCount
-              ? 'Continue questionnaire'
-              : 'Answer the questionnaire')
-        }
-      />
-    </ul>
+    <section aria-labelledby="dashboard-assessments" className="space-y-3">
+      <h2 id="dashboard-assessments" className="font-display text-2xl">
+        Assessments and profile
+      </h2>
+      <ul className="grid divide-y divide-line rounded-xl border border-line bg-white/45 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <OverviewCard
+          title="Skills assessment"
+          detail={
+            skills.totalCount
+              ? `${skills.completedCount} of ${skills.totalCount} skills rated`
+              : 'No skills listed yet'
+          }
+          complete={skills.complete}
+          to="/assessment/skills"
+          action={
+            skills.totalCount > 0 &&
+            (skills.complete
+              ? 'Review skill ratings'
+              : skills.completedCount
+                ? 'Continue skill ratings'
+                : 'Rate your skills')
+          }
+        />
+        <OverviewCard
+          title="Interest assessment"
+          detail={
+            interests.totalCount
+              ? `${interests.completedCount} of ${interests.totalCount} questions answered`
+              : 'No questions available yet'
+          }
+          complete={interests.complete}
+          to="/assessment/interests"
+          action={
+            interests.totalCount > 0 &&
+            (interests.complete
+              ? 'Review interest answers'
+              : interests.completedCount
+                ? 'Continue questionnaire'
+                : 'Answer the questionnaire')
+          }
+        />
+        <OverviewCard
+          title="Academic profile"
+          detail={
+            profileComplete ? 'Profile saved' : 'Optional for career matching'
+          }
+          complete={profileComplete}
+          to="/profile"
+          action={profileComplete ? 'Edit profile' : 'Add academic details'}
+        />
+      </ul>
+    </section>
   );
 }
 
@@ -133,9 +138,9 @@ function LatestMatches({ run, rated }) {
               : 'Save skill ratings to generate your first matches.'}
         </p>
       )}
-      {rated > 0 && (
+      {run && (
         <Link className="auth-link inline-block" to="/recommendations">
-          {run ? 'View recommendations' : 'Open recommendations'}
+          View recommendations
         </Link>
       )}
     </section>
@@ -248,6 +253,7 @@ function Dashboard({ data }) {
   const rated = data.assessments.skills.completedCount;
   return (
     <div className="space-y-8">
+      <DashboardGuide data={data} />
       <AssessmentOverview
         profileComplete={data.profileComplete}
         assessments={data.assessments}

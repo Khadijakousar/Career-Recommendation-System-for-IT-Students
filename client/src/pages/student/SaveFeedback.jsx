@@ -15,7 +15,7 @@ export default function SaveFeedback({ error, saved, message }) {
     return (
       <p
         role="status"
-        className="border-l-2 border-accent bg-accent/5 p-3 text-sm text-accent"
+        className="save-confirmation border-l-2 border-accent bg-accent/5 p-3 text-sm text-accent"
       >
         {message}
       </p>

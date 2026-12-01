@@ -35,7 +35,7 @@ function MatchScore({ label, score }) {
   );
 }
 
-function CareerMatches({ run, topCount }) {
+function CareerMatches({ run }) {
   if (!run.results.length) {
     return (
       <p className="border-y border-line py-5 text-muted">
@@ -69,19 +69,30 @@ function CareerMatches({ run, topCount }) {
           }) => (
             <li
               key={careerId}
-              className={`border p-4 sm:p-5 ${rank <= topCount ? 'border-line border-l-4 border-l-accent bg-accent/5' : 'border-line'}`}
+              className={`rounded-xl border p-4 sm:p-5 ${rank === 1 ? 'dashboard-guide border-accent/25' : 'border-line bg-white/45'}`}
             >
+              {rank === 1 && (
+                <p className="mb-1 text-sm font-semibold text-accent">
+                  Best match
+                </p>
+              )}
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="min-w-0 wrap-anywhere text-lg font-semibold">
+                <h3
+                  className={`min-w-0 wrap-anywhere ${rank === 1 ? 'font-display text-2xl' : 'text-lg font-semibold'}`}
+                >
                   <span className="mr-2 text-sm tabular-nums text-muted">
                     {rank}.
                   </span>
-                  <Link
-                    to={`/careers/${encodeURIComponent(career.slug)}`}
-                    className="underline decoration-line underline-offset-4 hover:decoration-accent focus-visible:outline-accent"
-                  >
-                    {careerTitle}
-                  </Link>
+                  {rank === 1 ? (
+                    careerTitle
+                  ) : (
+                    <Link
+                      to={`/careers/${encodeURIComponent(career.slug)}`}
+                      className="underline decoration-line underline-offset-4 hover:decoration-accent focus-visible:outline-accent"
+                    >
+                      {careerTitle}
+                    </Link>
+                  )}
                 </h3>
                 <p className="whitespace-nowrap text-sm text-muted">
                   <strong className="text-xl tabular-nums text-accent">
@@ -90,6 +101,14 @@ function CareerMatches({ run, topCount }) {
                   match
                 </p>
               </div>
+              {rank === 1 && (
+                <Link
+                  to={`/careers/${encodeURIComponent(career.slug)}`}
+                  className="auth-button mt-5 inline-flex items-center rounded-lg"
+                >
+                  View career details
+                </Link>
+              )}
               <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-5">
                 <MatchScore label="Skill match" score={skillScore} />
                 {!skillsOnly && (
@@ -109,7 +128,7 @@ function Recommendations({ initial, token }) {
   const save = useStudentSave(async () => {
     setSavedResults(await generateRecommendations(token));
   });
-  const { run, topCount } = savedResults;
+  const { run } = savedResults;
 
   return (
     <div className="space-y-5 border-t border-line pt-5">
@@ -141,7 +160,7 @@ function Recommendations({ initial, token }) {
               {formatMatchDate(run.createdAt)}
             </time>
           </div>
-          <CareerMatches run={run} topCount={topCount} />
+          <CareerMatches run={run} />
         </section>
       ) : (
         <p className="text-sm text-muted">

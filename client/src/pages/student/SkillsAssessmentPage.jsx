@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { saveStudentSkills, studentSkills } from '../../api/student.js';
 import FormField from '../../components/FormField.jsx';
 import RemoteStatus from '../../components/RemoteStatus.jsx';
@@ -31,9 +32,12 @@ export default function SkillsAssessmentPage() {
         {result.data?.groups.length ? (
           <SkillsForm {...result.data} token={token} />
         ) : (
-          <p className="border-y border-line py-5 text-muted">
-            No skills are available yet.
-          </p>
+          <div className="space-y-2 border-y border-line py-5">
+            <p className="text-muted">No skills are available yet.</p>
+            <Link to="/careers" className="auth-link">
+              Browse careers
+            </Link>
+          </div>
         )}
       </RemoteStatus>
     </StudentPage>
@@ -98,6 +102,16 @@ function SkillsForm({ groups, ratings, token }) {
           </p>
         )}
         <SaveFeedback {...save} message="Skill ratings saved." />
+        {save.saved && (
+          <div className="flex flex-wrap gap-x-5 gap-y-2 pb-2">
+            <Link to="/assessment/interests" className="auth-link">
+              Continue to interests
+            </Link>
+            <Link to="/recommendations" className="auth-link">
+              Go to recommendations
+            </Link>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
             {rated} of {skills.length} rated

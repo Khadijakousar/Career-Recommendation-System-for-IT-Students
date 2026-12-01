@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { saveStudentInterests, studentInterests } from '../../api/student.js';
 import RemoteStatus from '../../components/RemoteStatus.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -24,9 +25,15 @@ export default function InterestAssessmentPage() {
         {result.data?.questions.length ? (
           <InterestForm {...result.data} token={token} />
         ) : (
-          <p className="border-y border-line py-5 text-muted">
-            No questions are available yet.
-          </p>
+          <div className="space-y-2 border-y border-line py-5">
+            <p className="text-muted">
+              No questions are available yet. You can still generate matches
+              from saved skill ratings.
+            </p>
+            <Link to="/recommendations" className="auth-link">
+              Go to recommendations
+            </Link>
+          </div>
         )}
       </RemoteStatus>
     </StudentPage>
@@ -79,7 +86,6 @@ function InterestForm({ questions, answers, token }) {
       onSubmit={submit}
       className="max-w-xl space-y-5 border-t border-line pt-5"
     >
-      <SaveFeedback {...save} message="Interest answers saved." />
       <div>
         <div className="flex flex-wrap justify-between gap-2 text-sm text-muted">
           <p>
@@ -157,6 +163,12 @@ function InterestForm({ questions, answers, token }) {
           </button>
         )}
       </div>
+      <SaveFeedback {...save} message="Interest answers saved." />
+      {save.saved && (
+        <Link to="/recommendations" className="auth-link inline-block">
+          Continue to recommendations
+        </Link>
+      )}
     </form>
   );
 }
