@@ -10,30 +10,28 @@ import StudentPage from './StudentPage.jsx';
 
 const SkillGapChart = lazy(() => import('./SkillGapChart.jsx'));
 
-function SkillRequirements({ entries }) {
+function SkillRequirements({ entries, showComparison }) {
   return (
     <section aria-labelledby="skill-requirements" className="space-y-3">
       <h2 id="skill-requirements" className="font-display text-2xl">
         Skill requirements
       </h2>
-      <table className="w-full table-fixed border-y border-line text-left text-sm">
+      <table className="w-full table-fixed border-y border-line text-center text-xs sm:text-sm [&_td]:px-1 [&_td]:py-2 [&_th]:py-2">
+        <caption className="sr-only">
+          Skill requirements on the 0 to 5 scale
+        </caption>
         <thead className="bg-accent/5 text-muted">
           <tr>
-            <th scope="col" className="w-[40%] p-2">
+            <th
+              scope="col"
+              className={`px-2 text-left ${showComparison ? 'w-[36%]' : 'w-[60%]'}`}
+            >
               Skill
             </th>
-            <th scope="col" className="p-2">
-              Yours
-            </th>
-            <th scope="col" className="p-2">
-              Target
-            </th>
-            <th scope="col" className="p-2">
-              Gap
-            </th>
-            <th scope="col" className="p-2">
-              Priority
-            </th>
+            {showComparison && <th scope="col">Your level</th>}
+            <th scope="col">Target</th>
+            {showComparison && <th scope="col">Gap</th>}
+            <th scope="col">{showComparison ? 'Priority' : 'Importance'}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -48,18 +46,29 @@ function SkillRequirements({ entries }) {
               gap,
             }) => (
               <tr key={skillId}>
-                <th scope="row" className="wrap-anywhere p-2 font-semibold">
+                <th
+                  scope="row"
+                  className="wrap-anywhere px-2 text-left text-sm font-semibold"
+                >
                   {skill.name}
-                  <span className="mt-0.5 block text-xs font-normal text-muted">
-                    Importance {weight} of 5
-                  </span>
+                  {showComparison && (
+                    <span className="mt-0.5 block text-xs font-normal text-muted">
+                      Importance {weight} of 5
+                    </span>
+                  )}
                 </th>
-                <td className="p-2 tabular-nums">{studentLevel ?? '—'}</td>
-                <td className="p-2 tabular-nums">{requiredLevel}</td>
-                <td className="p-2 tabular-nums">
-                  {gap ?? (studentLevel === undefined ? '—' : 'Met')}
-                </td>
-                <td className="p-2 tabular-nums">{priority ?? '—'}</td>
+                {showComparison && (
+                  <td className="tabular-nums">{studentLevel ?? '—'}</td>
+                )}
+                <td className="tabular-nums">{requiredLevel}</td>
+                {showComparison ? (
+                  <>
+                    <td className="tabular-nums">{gap ?? 'Met'}</td>
+                    <td className="tabular-nums">{priority ?? '—'}</td>
+                  </>
+                ) : (
+                  <td className="tabular-nums">{weight} of 5</td>
+                )}
               </tr>
             ),
           )}
@@ -81,18 +90,20 @@ function CareerDetails({ career, gap, token }) {
   return (
     <StudentPage title={career.title} description={career.description}>
       <div className="space-y-6">
-        <Link to="/careers" className="auth-link">
-          Browse all careers
-        </Link>
-        <p className="text-sm text-muted">
-          Interest area · {career.interestArea.name}
-        </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+          <Link to="/careers" className="auth-link">
+            <span aria-hidden="true">← </span>All careers
+          </Link>
+          <p className="min-w-0 text-sm text-muted wrap-anywhere">
+            Interest area · {career.interestArea.name}
+          </p>
+        </div>
         {!hasRequirements && (
           <p className="border-y border-line py-4 text-muted">
             No skill requirements have been added for this career.
           </p>
         )}
-        {!gap && (
+        {!gap && hasRequirements && (
           <p className="border-l-2 border-accent bg-accent/5 p-3 text-sm text-muted">
             Complete the{' '}
             <Link to="/assessment/skills" className="auth-link">
@@ -125,6 +136,14 @@ function CareerDetails({ career, gap, token }) {
           </div>
         )}
         <SaveFeedback error={generate.error} />
+        {gap && hasRequirements && gap.gaps.length === 0 && (
+          <p className="text-sm font-semibold text-accent">
+            You meet every skill requirement for this career.
+          </p>
+        )}
+        {hasRequirements && (
+          <SkillRequirements entries={entries} showComparison={Boolean(gap)} />
+        )}
         {gap?.gaps.length > 0 && (
           <Suspense
             fallback={
@@ -136,12 +155,6 @@ function CareerDetails({ career, gap, token }) {
             <SkillGapChart gaps={gap.gaps} />
           </Suspense>
         )}
-        {gap && hasRequirements && gap.gaps.length === 0 && (
-          <p className="text-sm font-semibold text-accent">
-            You meet every skill requirement for this career.
-          </p>
-        )}
-        {hasRequirements && <SkillRequirements entries={entries} />}
       </div>
     </StudentPage>
   );
